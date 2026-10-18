@@ -1,0 +1,5 @@
+outputs/
+wandb/
+.venv/
+__pycache__/
+*.pth
