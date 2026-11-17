@@ -20,6 +20,7 @@ RUNS = {
     "scratch_resnet34":    dict(epochs=30, enc_lr=5e-4, dec_lr=5e-4, pretrained=False),
     "pretrained_resnet34": dict(epochs=10, enc_lr=1e-4, dec_lr=3e-4, pretrained=True),
     "efficientnet_b0":     dict(epochs=10, enc_lr=1e-4, dec_lr=3e-4, pretrained=True),
+    "convnextv2_tiny_fpn": dict(epochs=10, enc_lr=1e-4, dec_lr=3e-4, pretrained=True),
 }
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

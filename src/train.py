@@ -1,5 +1,5 @@
 """Usage: python -m src.train --model pretrained_resnet34
-Models: scratch_resnet34, pretrained_resnet34, efficientnet_b0. Needs WANDB_API_KEY env variable."""
+Models: scratch_resnet34, pretrained_resnet34, efficientnet_b0, convnextv2_tiny_fpn. Needs WANDB_API_KEY env variable."""
 import argparse, random, time
 import importlib
 import numpy as np, torch, torch.nn as nn
@@ -21,8 +21,13 @@ def main(name):
     wandb.init(entity=WANDB_ENTITY, project=WANDB_PROJECT, name=name, reinit=True,
                config=dict(arch=name, pretrained=cfg["pretrained"], epochs=cfg["epochs"], batch_size=BATCH_SIZE,
                            enc_lr=cfg["enc_lr"], dec_lr=cfg["dec_lr"], threshold=0.5, hires=False))
-    enc = [p for n, p in model.named_parameters() if n.split(".")[0] in ENC]
-    dec = [p for n, p in model.named_parameters() if n.split(".")[0] not in ENC]
+    # encoder/decoder split by parameter identity (works for ConvNeXt, whose names start with "m.encoder")
+    if name == "convnextv2_tiny_fpn":
+        enc_ids = {id(p) for p in model.encoder.parameters()}               # ConvNeXt: encoder given by smp
+    else:
+        enc_ids = {id(p) for n, p in model.named_parameters() if n.split(".")[0] in ENC}   # ResNet / EfficientNet: by name
+    enc = [p for p in model.parameters() if id(p) in enc_ids]               # encoder parameters
+    dec = [p for p in model.parameters() if id(p) not in enc_ids]           # decoder + head parameters
     opt = torch.optim.AdamW([{"params": enc, "lr": cfg["enc_lr"]}, {"params": dec, "lr": cfg["dec_lr"]}], weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=cfg["epochs"])
     scaler = torch.amp.GradScaler("cuda", enabled=USE_AMP)

@@ -7,3 +7,4 @@ tqdm
 scikit-learn
 opencv-python
 wandb
+segmentation-models-pytorch timm
